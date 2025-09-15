@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Add New Data - Sentiment Analysis Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+        }
+        h3 {
+            color: #2980b9;
+            margin-top: 25px;
+        }
+        .good-news {
+            background-color: #d5f4e6;
+            border: 1px solid #27ae60;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .warning {
+            background-color: #fef9e7;
+            border: 1px solid #f39c12;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .step {
+            background-color: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .summary {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .emoji {
+            font-size: 1.2em;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9em;
+        }
+        @media print {
+            body { background-color: white; }
+            .container { box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span class="emoji">📊</span> How to Add New Hotels and Comments to the Sentiment Analysis Dashboard</h1>
+        
+        <h2>Overview</h2>
+        <p>This guide explains how to add new hotels and comments to your sentiment analysis dashboard without breaking existing functionality.</p>
+        
+        <div class="good-news">
+            <h2><span class="emoji">✅</span> GOOD NEWS: Most Things Are Flexible!</h2>
+            <p>The scripts are designed to be <strong>mostly flexible</strong> and should work with new data without major changes.</p>
+        </div>
+        
+        <h2><span class="emoji">🔧</span> What You DON'T Need to Change:</h2>
+        
+        <h3>1. Core Data Structure (Flexible)</h3>
+        <p>The scripts handle multiple column name variations:</p>
+        <div class="code-block">
+hotel_name = row.get('hotel_name', '') or row.get('Hotel Name', '') or row.get('hotel', '')
+review_date = row.get('review_date', '') or row.get('Review Date', '') or row.get('date', '1/1/2024')
+bubble = row.get('bubble', '') or row.get('Bubble', '') or row.get('rating', '3')
+content = row.get('content', '') or row.get('Content', '') or row.get('review', '')
+        </div>
+        
+        <h3>2. Category System (Flexible)</h3>
+        <p>The 7 categories are hardcoded but work with any content:</p>
+        <ul>
+            <li><code>room_quality</code></li>
+            <li><code>service_staff</code></li>
+            <li><code>food_dining</code></li>
+            <li><code>location</code></li>
+            <li><code>facilities</code></li>
+            <li><code>digital_experience</code></li>
+            <li><code>business_services</code></li>
+        </ul>
+        
+        <h3>3. Keyword Extraction (Automatic)</h3>
+        <p>Keywords are automatically extracted from content if not provided in CSV.</p>
+        
+        <h3>4. Date Handling (Flexible)</h3>
+        <p>Supports multiple date formats: <code>M/D/YYYY</code>, <code>YYYY-MM-DD</code></p>
+        
+        <div class="warning">
+            <h2><span class="emoji">⚠️</span> What You MIGHT Need to Update:</h2>
+            
+            <h3>1. City Detection (Hardcoded)</h3>
+            <p><strong>Location</strong>: Lines 67-76 in <code>main.py</code></p>
+            <div class="code-block">
+if not hotel_city:
+    if 'Osaka' in hotel_name:
+        hotel_city = 'Osaka'
+    elif 'Tokyo' in hotel_name:
+        hotel_city = 'Tokyo'
+    elif 'Shanghai' in hotel_name:
+        hotel_city = 'Shanghai'
+    elif 'Chengdu' in hotel_name:
+        hotel_city = 'Chengdu'
+    else:
+        hotel_city = 'Unknown'
+            </div>
+            
+            <p><strong>If you add new cities</strong>, you should:</p>
+            <ul>
+                <li><strong>Option A</strong>: Add the city name to your CSV's <code>hotel_city</code> column</li>
+                <li><strong>Option B</strong>: Add new city detection rules to the script</li>
+            </ul>
+            
+            <h3>2. Category Keywords (Hardcoded)</h3>
+            <p><strong>Location</strong>: Lines 304-317 in <code>main.py</code></p>
+            <div class="code-block">
+# These keyword mappings are hardcoded:
+if any(keyword in clean_cat for keyword in ['room', 'quality', 'bed', 'sleep', 'comfort', 'cleanliness']):
+    category_list.append('room_quality')
+elif any(keyword in clean_cat for keyword in ['business', 'corporate', 'meeting', 'conference', 'work', 'professional', 'office', 'executive', 'management', 'administrative']):
+    category_list.append('business_services')
+# ... etc
+            </div>
+            
+            <p><strong>If you have new category types</strong>, you might need to add new keyword mappings.</p>
+        </div>
+        
+        <h2><span class="emoji">🚀</span> Recommended Approach for Adding New Data:</h2>
+        
+        <div class="step">
+            <h3><span class="emoji">✅</span> EASIEST: Just Add to CSV</h3>
+            <ol>
+                <li><strong>Add new hotels/comments to your <code>data.csv</code></strong></li>
+                <li><strong>Include the <code>hotel_city</code> column</strong> with the correct city name</li>
+                <li><strong>Use existing category names</strong> in the <code>categories</code> column</li>
+                <li><strong>Deploy</strong> - should work immediately!</li>
+            </ol>
+        </div>
+        
+        <div class="step">
+            <h3><span class="emoji">🔧</span> If You Need New Cities:</h3>
+            <p>Add city detection rules to <code>main.py</code> (lines 67-76):</p>
+            <div class="code-block">
+elif 'Bangkok' in hotel_name:
+    hotel_city = 'Bangkok'
+elif 'Singapore' in hotel_name:
+    hotel_city = 'Singapore'
+# Add more as needed
+            </div>
+        </div>
+        
+        <div class="step">
+            <h3><span class="emoji">🔧</span> If You Need New Categories:</h3>
+            <ol>
+                <li>Add new category to the categories list (line 262)</li>
+                <li>Add keyword mapping rules (lines 304-317)</li>
+                <li>Update the negative reviews section (line 723)</li>
+            </ol>
+        </div>
+        
+        <h2><span class="emoji">📊</span> Current Data Structure Expected:</h2>
+        <p>Your CSV should have these columns (flexible naming):</p>
+        <ul>
+            <li><code>hotel_name</code> (or <code>Hotel Name</code>, <code>hotel</code>)</li>
+            <li><code>hotel_city</code> (or <code>Hotel City</code>, <code>city</code>)</li>
+            <li><code>review_date</code> (or <code>Review Date</code>, <code>date</code>)</li>
+            <li><code>bubble</code> (or <code>Bubble</code>, <code>rating</code>) - 1-5 scale</li>
+            <li><code>content</code> (or <code>Content</code>, <code>review</code>) - review text</li>
+            <li><code>title</code> (or <code>Title</code>, <code>summary</code>) - review title</li>
+            <li><code>categories</code> (or <code>Categories</code>) - category names</li>
+            <li><code>keywords</code> (or <code>Keywords</code>) - optional, auto-generated if missing</li>
+        </ul>
+        
+        <h2><span class="emoji">📝</span> Example CSV Format:</h2>
+        <div class="code-block">
+hotel_name,hotel_city,review_date,bubble,content,title,categories,keywords
+"New Hotel Bangkok","Bangkok","1/15/2024",5,"Excellent service and clean rooms","Great Stay","room_quality;service_staff","clean:1;service:1;excellent:1"
+"Hilton Singapore","Singapore","1/20/2024",4,"Good location but slow wifi","Good Location","location;digital_experience","location:1;wifi:1;slow:1"
+        </div>
+        
+        <h2><span class="emoji">🔄</span> Step-by-Step Process:</h2>
+        
+        <h3>For Adding New Hotels/Comments:</h3>
+        <ol>
+            <li><strong>Open your <code>data.csv</code> file</strong></li>
+            <li><strong>Add new rows</strong> with the same column structure</li>
+            <li><strong>Ensure <code>hotel_city</code> is filled</strong> (either in CSV or add city detection rules)</li>
+            <li><strong>Use existing category names</strong> or add new category mappings</li>
+            <li><strong>Save and deploy</strong> to Vercel</li>
+            <li><strong>Test the dashboard</strong> to ensure new data appears</li>
+        </ol>
+        
+        <h3>For Adding New Cities:</h3>
+        <ol>
+            <li><strong>Edit <code>main.py</code></strong> (lines 67-76)</li>
+            <li><strong>Add new city detection rules</strong>:
+                <div class="code-block">
+elif 'YourNewCity' in hotel_name:
+    hotel_city = 'YourNewCity'
+                </div>
+            </li>
+            <li><strong>Deploy the updated script</strong></li>
+        </ol>
+        
+        <h3>For Adding New Categories:</h3>
+        <ol>
+            <li><strong>Edit <code>main.py</code></strong> (line 262) - add to categories list</li>
+            <li><strong>Edit <code>main.py</code></strong> (lines 304-317) - add keyword mappings</li>
+            <li><strong>Edit <code>main.py</code></strong> (line 723) - add to negative reviews categories</li>
+            <li><strong>Deploy the updated script</strong></li>
+        </ol>
+        
+        <div class="warning">
+            <h2><span class="emoji">🚨</span> Important Notes:</h2>
+            <ul>
+                <li><strong>Backup your data</strong> before making changes</li>
+                <li><strong>Test locally</strong> before deploying to production</li>
+                <li><strong>Check the dashboard</strong> after each change</li>
+                <li><strong>Monitor for errors</strong> in Vercel logs if issues occur</li>
+            </ul>
+        </div>
+        
+        <div class="summary">
+            <h2><span class="emoji">🎯</span> Summary:</h2>
+            <p><strong>For most cases</strong>: Just add your new data to the CSV with the same structure - <strong>no script changes needed!</strong></p>
+            
+            <p><strong>Only update scripts if</strong>:</p>
+            <ul>
+                <li>Adding completely new cities (add city detection rules)</li>
+                <li>Adding new category types (add category mappings)</li>
+                <li>Changing the core data structure significantly</li>
+            </ul>
+            
+            <p>The system is designed to be flexible and should handle new hotels and comments automatically! <span class="emoji">🎉</span></p>
+        </div>
+        
+        <h2><span class="emoji">📞</span> Support:</h2>
+        <p>If you encounter issues when adding new data:</p>
+        <ol>
+            <li>Check the Vercel deployment logs</li>
+            <li>Verify your CSV format matches the expected structure</li>
+            <li>Test with a small sample of new data first</li>
+            <li>Ensure all required fields are populated</li>
+        </ol>
+        
+        <div class="footer">
+            <p><em>Generated on: December 2024</em><br>
+            <em>Dashboard Version: Vercel Deployment</em></p>
+        </div>
+    </div>
+</body>
+</html>
